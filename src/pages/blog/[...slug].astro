@@ -25,7 +25,7 @@ const schema = {
   '@context': 'https://schema.org', '@type': 'BlogPosting', headline: d.title, description: d.description,
   datePublished: d.date.toISOString(), dateModified: (d.updated ?? d.date).toISOString(),
   author: { '@id': PERSON_ID, '@type': 'Person', name: SITE.name, url: `${SITE.url}/` },
-  image: `${SITE.url}/og/blog/${post.id}.png`, mainEntityOfPage: url, keywords: d.tags.join(', '), inLanguage: 'en-GB',
+  image: `${SITE.url}/og/blog/${post.id}.png`, mainEntityOfPage: url, keywords: d.tags.join(', '), inLanguage: 'en-US',
 };
 const share = [
   { label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
@@ -33,7 +33,7 @@ const share = [
   { label: 'X', href: `https://x.com/intent/post?text=${encodeURIComponent(d.title)}&url=${encodeURIComponent(url)}` },
 ];
 ---
-<Base title={d.title} description={d.description} type="article" published={d.date} image={`/og/blog/${post.id}.png`} schema={schema}>
+<Base title={d.title} description={d.description} lang="en-US" type="article" published={d.date} image={`/og/blog/${post.id}.png`} schema={schema}>
   <div class="progress" aria-hidden="true"><span data-progress></span></div>
   <article class="wrap post">
     <header class="post-head">
@@ -91,26 +91,34 @@ const share = [
 <style>
   .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; pointer-events: none; }
   .progress span { display: block; height: 100%; background: var(--nitrogen); transform-origin: 0 50%; transform: scaleX(0); }
-  .post-head { display: grid; gap: var(--space-4); max-width: 760px; padding-top: var(--space-12); padding-bottom: var(--space-8); }
+  .post-head { display: grid; gap: var(--space-4); max-width: var(--measure); padding-top: var(--space-12); padding-bottom: var(--space-8); }
   .back { justify-self: start; }
   .back:hover .arr { transform: translateX(-4px); }
   .post-meta { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
   .post-hero { margin-bottom: var(--space-12); }
-  .post-body { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: var(--space-12); align-items: start; }
-  .post-body .prose { grid-column: 1; grid-row: 1; }
+  /* One reading column of about 75 characters, with the contents list pushed to the far edge. */
+  .post { --measure: 760px; }
+  .post-body { display: grid; grid-template-columns: minmax(0, var(--measure)) 220px; gap: var(--space-12); justify-content: space-between; align-items: start; }
+  .post-body .prose { grid-column: 1; grid-row: 1; max-width: none; }
+  @media (min-width: 900px) { .post-body .prose { font-size: 20px; line-height: 32px; } }
   .toc { grid-column: 2; position: sticky; top: 96px; display: grid; gap: var(--space-3); padding-left: var(--space-4); border-left: 1px solid var(--line); }
   .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .toc a { font-family: var(--font-sans); font-size: 14px; line-height: 19px; color: var(--ink-muted); text-decoration: none; display: block; transition: color .2s, transform .3s var(--ease); }
   .toc .d3 a { padding-left: var(--space-3); font-size: 13px; }
   .toc a:hover { color: var(--ink); transform: translateX(2px); }
   .toc a[aria-current='true'] { color: var(--nitrogen); }
-  .post-foot { max-width: 68ch; margin-top: var(--space-16); display: grid; gap: var(--space-8); }
+  .post-foot { max-width: var(--measure); margin-top: var(--space-16); display: grid; gap: var(--space-8); }
   .share { display: grid; gap: var(--space-3); }
   .share-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
   .pager .card { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-6); }
   .pager .older { text-align: right; }
-  @media (max-width: 1000px) { .post-body { grid-template-columns: 1fr; } .toc { display: none; } }
+  /* Without room for the contents list, centre the single column instead of leaving it against the left edge. */
+  @media (max-width: 1000px) {
+    .post { max-width: calc(var(--measure) + 2 * var(--space-6)); }
+    .post-body { grid-template-columns: minmax(0, 1fr); }
+    .toc { display: none; }
+  }
   @media (max-width: 600px) { .pager { grid-template-columns: 1fr; } }
 </style>
 

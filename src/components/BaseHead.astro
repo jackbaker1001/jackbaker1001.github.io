@@ -11,8 +11,10 @@ interface Props {
   noindex?: boolean;
   /** schema.org JSON-LD for this page (an object or a @graph). */
   schema?: object;
+  /** Open Graph locale, e.g. en_GB. */
+  locale?: string;
 }
-const { title, description = SITE.description, image = '/og-default.png', type = 'website', published, noindex, schema } = Astro.props;
+const { title, description = SITE.description, image = '/og-default.png', type = 'website', published, noindex, schema, locale = 'en_GB' } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
@@ -62,7 +64,7 @@ const v = '?v=2';
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:locale" content="en_GB" />
+<meta property="og:locale" content={locale} />
 <meta property="og:image:alt" content={title ? `${title}: Jack S. Baker` : 'Jack S. Baker: quantum computing in the age of AI'} />
 {published && <meta property="article:published_time" content={published.toISOString()} />}
 <meta name="twitter:card" content="summary_large_image" />

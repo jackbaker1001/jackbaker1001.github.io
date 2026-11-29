@@ -15,13 +15,15 @@ interface Props {
   schema?: object;
   /** Background movement: "lively" for the home page, "calm" (default) for reading pages. */
   motion?: 'lively' | 'calm';
+  /** Language of the page text. Blog posts are written in American English, the rest of the site in British. */
+  lang?: 'en-GB' | 'en-US';
 }
-const { motion = 'calm', ...props } = Astro.props;
+const { motion = 'calm', lang = 'en-GB', ...props } = Astro.props;
 ---
 <!doctype html>
-<html lang="en-GB">
+<html lang={lang}>
   <head>
-    <BaseHead {...props} />
+    <BaseHead {...props} locale={lang.replace('-', '_')} />
     <slot name="head" />
   </head>
   <body>
