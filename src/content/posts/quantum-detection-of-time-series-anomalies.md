@@ -1,6 +1,6 @@
 ---
 title: Quantum detection of time-series anomalies
-description: A tutorial on detecting anomalous behaviour in time-series data with Quantum Variational Rewinding, using PennyLane and Covalent.
+description: A tutorial on detecting anomalous behavior in time-series data with Quantum Variational Rewinding, using PennyLane and Covalent.
 date: 2023-05-27
 tags: [quantum-machine-learning, tutorial]
 external:
