@@ -1,0 +1,310 @@
+---
+title: "Particles in boxes"
+description: "I went looking for a better way to put bosons on a quantum computer and accidentally found my way from second quantization back to first, ninety years after Pascual Jordan made the same connection in much the same way. A historical musing on Young, Schur, Weyl and Jordan, a gentle guide to reading particle states off Young tableaux, and the two papers that came out of it."
+date: 2026-11-29
+tags: [quantum-computing, quantum-simulation, representation-theory, history]
+cover: ../../assets/blog/particles-in-boxes/conversion-prism.png
+coverAlt: A cartoon of the conversion between first and second quantization. Three particle wavefunctions for bosons, paraparticles and fermions enter a prism labeled Schur/Fourier on the left, pass through Young diagrams and tableaux, and leave on the right as occupation number states.
+---
+
+import Figure from '../../components/Figure.astro';
+import Tableaux from '../../components/Tableaux.astro';
+import Timeline from '../../components/Timeline.astro';
+import CouplingTree from '../../components/CouplingTree.astro';
+import pipeline from '../../assets/blog/particles-in-boxes/state-prep-pipeline.png';
+
+export const strands = {
+  math: { label: 'Mathematics', tone: 'sulfur' },
+  physics: { label: 'Physics', tone: 'oxygen' },
+  chemistry: { label: 'Chemistry', tone: 'ink' },
+  quantum: { label: 'Quantum computing', tone: 'nitrogen' },
+};
+
+export const history = [
+  { year: '1882', who: 'Carl Kostka', strand: 'math', what: 'Tabulates the coefficients that convert one family of symmetric polynomials into another. They will later turn out to count tableaux.',
+    links: [{ label: 'J. reine angew. Math. 93, 89', href: 'https://doi.org/10.1515/crll.1882.93.89' }] },
+  { year: '1900', who: 'Alfred Young', strand: 'math', what: 'Starts arranging letters in rows and columns to keep track of permutation symmetry: the first tableaux, though he calls them tables.',
+    links: [{ label: 'Proc. London Math. Soc. 33, 97', href: 'https://doi.org/10.1112/plms/s1-33.1.97' }] },
+  { year: '1901', who: 'Issai Schur', strand: 'math', what: 'Doctoral thesis: the representations of the linear group are organized by the same partitions as those of the symmetric group.',
+    links: [{ label: 'Dissertation, Berlin (scan)', href: 'https://archive.org/details/bereineklassevo00schugoog' }] },
+  { year: '1926', who: 'Heisenberg; Dirac', strand: 'physics', what: 'Identical particles in quantum mechanics: wavefunctions come out symmetric or antisymmetric. First quantization.',
+    links: [{ label: 'Heisenberg, Z. Phys. 38, 411', href: 'https://doi.org/10.1007/BF01397160' }, { label: 'Dirac, Proc. R. Soc. A 112, 661', href: 'https://doi.org/10.1098/rspa.1926.0133' }] },
+  { year: '1927', who: 'Issai Schur', strand: 'math', what: 'Returns to his thesis and derives it afresh on tensor space, the form we use today.',
+    links: [{ label: 'Sitzungsber. Preuss. Akad. Wiss. 1927, 58 (zbMATH record)', href: 'https://zbmath.org/2581119' }] },
+  { year: '1927–28', who: 'Dirac; Jordan and Klein; Jordan and Wigner', strand: 'physics', what: 'Creation and annihilation operators, for bosons and then for fermions. Second quantization.',
+    links: [{ label: 'Dirac, Proc. R. Soc. A 114, 243', href: 'https://doi.org/10.1098/rspa.1927.0039' }, { label: 'Jordan and Klein, Z. Phys. 45, 751', href: 'https://doi.org/10.1007/BF01329553' }, { label: 'Jordan and Wigner, Z. Phys. 47, 631', href: 'https://doi.org/10.1007/BF01331938' }] },
+  { year: '1928', who: 'Hermann Weyl', strand: 'math', what: 'Gruppentheorie und Quantenmechanik takes the “reciprocity” between the symmetric and linear groups to the physicists.',
+    links: [{ label: 'English translation (scan)', href: 'https://archive.org/details/ost-chemistry-quantumtheoryofa029235mbp' }] },
+  { year: '1932', who: 'Vladimir Fock', strand: 'physics', what: 'Sets out the equivalence of the two pictures systematically, and gives us Fock space along the way.',
+    links: [{ label: 'Z. Phys. 75, 622', href: 'https://doi.org/10.1007/BF01344458' }] },
+  { year: '1935', who: 'Pascual Jordan', strand: 'physics', highlight: true, what: 'Five pages arguing that the two pictures agree because of that reciprocity.',
+    links: [{ label: 'Z. Phys. 94, 531', href: 'https://doi.org/10.1007/BF01330618' }] },
+  { year: '1950', who: 'Gelfand and Tsetlin', strand: 'math', what: 'An explicit basis for every irreducible representation of the linear group: tableaux rewritten as triangles of integers.',
+    links: [{ label: 'Dokl. Akad. Nauk SSSR 71, 825 (INSPIRE record)', href: 'https://inspirehep.net/literature/1402918' }] },
+  { year: '1952', who: 'Julian Schwinger', strand: 'physics', what: 'Builds angular momentum out of two oscillators, and lends his name to the Jordan-Schwinger map.',
+    links: [{ label: 'Report NYO-3071', href: 'https://www.osti.gov/biblio/4389568' }] },
+  { year: '1953', who: 'H. S. Green', strand: 'physics', what: 'Quantizes fields by rules more general than Bose and Fermi: the first paraparticles, whose diagrams need be neither a single row nor a single column.',
+    links: [{ label: 'Phys. Rev. 90, 270', href: 'https://doi.org/10.1103/PhysRev.90.270' }] },
+  { year: '1963', who: 'Marcos Moshinsky', strand: 'physics', what: 'Explicit bases for the irreducible representations of the unitary groups, from a nuclear physicist.',
+    links: [{ label: 'J. Math. Phys. 4, 1128', href: 'https://doi.org/10.1063/1.1704043' }] },
+  { year: '1974–77', who: 'Josef Paldus; Isaiah Shavitt', strand: 'chemistry', what: 'The unitary group approach and its graphical form. Gelfand-Tsetlin patterns become an everyday tool of quantum chemistry.',
+    links: [{ label: 'Paldus, J. Chem. Phys. 61, 5321', href: 'https://doi.org/10.1063/1.1681883' }, { label: 'Shavitt, Int. J. Quantum Chem. 12 (S11), 131', href: 'https://doi.org/10.1002/qua.560120819' }] },
+  { year: '1976', who: 'Roger Howe', strand: 'math', what: 'Dual pairs: one framework that holds both Schur’s duality and oscillator constructions like Jordan’s. Circulated in 1976, published in 1989.',
+    links: [{ label: 'Trans. Amer. Math. Soc. 313, 539', href: 'https://doi.org/10.1090/S0002-9947-1989-0986027-X' }] },
+  { year: '1997', who: 'Abrams and Lloyd', strand: 'quantum', what: 'An explicit quantum algorithm for simulating fermions in first quantization, antisymmetrization included.',
+    links: [{ label: 'Phys. Rev. Lett. 79, 2586', href: 'https://doi.org/10.1103/PhysRevLett.79.2586' }] },
+  { year: '2004', who: 'Bacon, Chuang and Harrow', strand: 'quantum', highlight: true, what: 'The quantum Schur transform: Schur’s change of basis as an efficient circuit.',
+    links: [{ label: 'arXiv:quant-ph/0407082', href: 'https://arxiv.org/abs/quant-ph/0407082' }, { label: 'Phys. Rev. Lett. 97, 170502', href: 'https://doi.org/10.1103/PhysRevLett.97.170502' }] },
+  { year: '2018', who: 'Hari Krovi', strand: 'quantum', what: 'A Schur transform for large single particle dimension, built on a Fourier transform over the symmetric group.',
+    links: [{ label: 'Quantum 3, 122', href: 'https://doi.org/10.22331/q-2019-02-14-122' }] },
+  { year: '2019–21', who: 'Babbush, Su, Berry and colleagues', strand: 'quantum', what: 'First quantization becomes a leading route to fault tolerant quantum chemistry.',
+    links: [{ label: 'Babbush et al., npj Quantum Inf. 5 (2019)', href: 'https://doi.org/10.1038/s41534-019-0199-y' }, { label: 'Su et al., PRX Quantum 2, 040332', href: 'https://doi.org/10.1103/PRXQuantum.2.040332' }] },
+  { year: '2025', who: 'Wang and Hazzard', strand: 'physics', what: 'Paraparticles shown to arise in physically consistent models. Interest revives.',
+    links: [{ label: 'Nature 637, 314', href: 'https://doi.org/10.1038/s41586-024-08262-7' }] },
+  { year: '2025', who: 'Burkat and Fitzpatrick', strand: 'quantum', what: 'The quantum Paldus transform: the unitary group approach as a circuit.',
+    links: [{ label: 'arXiv:2506.09151', href: 'https://arxiv.org/abs/2506.09151' }] },
+  { year: '2025', who: 'Burchardt, Fei, Grinko, Larocca, Ozols, Timmerman and Visnevskyi', strand: 'quantum', what: 'Krovi’s transform corrected, plus a high dimensional version of Bacon, Chuang and Harrow’s.',
+    links: [{ label: 'arXiv:2509.22640', href: 'https://arxiv.org/abs/2509.22640' }] },
+  { year: '2026', who: 'Baker, Saxena and Kyaw', strand: 'quantum', highlight: true, what: 'State preparation for every exchange statistics, coherent conversion between the two pictures, and second quantization identified as a Fourier basis.',
+    links: [{ label: 'Digital Discovery (state preparation)', href: 'https://doi.org/10.1039/D6DD00529B' }, { label: 'Quantum Sci. Technol. (conversion)', href: 'https://doi.org/10.1088/2058-9565/aec62b' }] },
+];
+
+About two years ago I was looking for new ways to encode bosons on a quantum computer. Bosons are awkward guests: a single mode can hold any number of them, while a qubit holds exactly one bit. One way to make progress is to trade the bosonic operators for spin operators, which at least live in a finite space, so I worked my way through the classic maps between the two. First the [Holstein-Primakoff](https://doi.org/10.1103/PhysRev.58.1098) representation, then the [Dyson](https://doi.org/10.1103/PhysRev.102.1217)-Maleev representation, then a few of their relatives. Eventually I stumbled upon the Jordan-Schwinger map.
+
+The Jordan-Schwinger map builds a spin out of two bosonic modes, $a$ and $b$:
+
+$$
+J_+ = a^\dagger b, \qquad J_- = b^\dagger a, \qquad J_z = \tfrac{1}{2}\left(a^\dagger a - b^\dagger b\right).
+$$
+
+These obey the usual angular momentum commutation relations, and $N$ bosons shared between the two modes behave exactly like a single spin $j = N/2$. Any operator that shuffles bosons between the two modes without creating or destroying any can therefore be rewritten with spin operators. That left the job of getting spin operators onto qubits.
+
+For that I borrowed a known technique and bent it a little. Binary and Gray code encodings are normally applied to bosons one operator at a time: a single creation or annihilation operator is written in projector form, as a sum of terms like $|n+1\rangle\langle n|$ between number states, and the number states are stored as binary strings (see [Sawaya and colleagues](https://doi.org/10.1038/s41534-020-0278-0)). I did the same thing one level up. I stored the *angular momentum eigenstates* as binary strings, and wrote the raising, lowering and $J_z$ operators in projector form between them, for example
+
+$$
+J_+ = \sum_{m} \sqrt{(j - m)(j + m + 1)}\; |j, m+1\rangle\langle j, m| .
+$$
+
+On qubits, every projector between two binary strings expands into a sum of Pauli strings, and that sum doubles in length with every qubit in the label.
+
+This worked well, with two catches. The first is that the number of total angular momentum eigenstates grows exponentially with the number of particles being coupled together, and the pile of Pauli strings grows with it. The tree below shows the simplest case, in which spin halves are added one at a time: $N$ of them have $2^N$ angular momentum eigenstates between them. So the encoding stayed manageable only when every site had a small local Fock space. The second catch is that the map wants the number of bosons in each pair of modes to stay fixed, so only Hamiltonians with a particular pattern of interactions qualified. I never published any of this, because the set of problems that met both conditions was a little contrived. Perhaps somebody else wants to.
+
+<CouplingTree spins={5}>
+  Adding spin halves one at a time. Each new one raises or lowers the total spin $J$ by a half. The number in a circle counts the routes into it, which is the number of separate copies of that total spin. A spin $J$ has $2J + 1$ states, so three spin halves have $4 + 2 \times 2 = 8$ states between them, and $N$ of them have $2^N$. The highlighted top branch, $J = N/2$, is where $N$ bosons in two modes live.
+</CouplingTree>
+
+Then I noticed a way around the exponential wall. Read from left to right, the tree says that a spin $j$ is what you get by adding up $2j$ spin halves, and a spin half is a qubit. Each step along a branch is a [Clebsch-Gordan formula](https://en.wikipedia.org/wiki/Clebsch%E2%80%93Gordan_coefficients#Special_cases). Adding one more spin half to a spin $j$ gives
+
+$$
+\begin{aligned}
+\left|j + \tfrac{1}{2}, M\right\rangle &= \phantom{-}c_+ \left|j, M - \tfrac{1}{2}\right\rangle |{\uparrow}\rangle + c_- \left|j, M + \tfrac{1}{2}\right\rangle |{\downarrow}\rangle , \\[4pt]
+\left|j - \tfrac{1}{2}, M\right\rangle &= -c_- \left|j, M - \tfrac{1}{2}\right\rangle |{\uparrow}\rangle + c_+ \left|j, M + \tfrac{1}{2}\right\rangle |{\downarrow}\rangle ,
+\end{aligned}
+$$
+
+with $c_\pm = \sqrt{(j \pm M + \tfrac{1}{2})/(2j + 1)}$. By applying these over and over, every angular momentum eigenstate in the tree can be written out as a superposition of the bit strings of $N$ qubits. Along the top branch the result is a Dicke state, an equal superposition of all the bit strings with a given number of 1s. On the lower branches the superpositions are more intricate, but they are still just states of $N$ qubits. And in that plain computational basis the spin operators are simply totals,
+
+$$
+J_z = \tfrac{1}{2}\sum_{i=1}^{N} Z_i, \qquad J_\pm = \sum_{i=1}^{N} \sigma^\pm_i ,
+$$
+
+each a sum of only $N$ single qubit terms. No labels, no projectors, no wall. So stop being frugal: give the spin $N = 2j$ qubits and work there. That scales very nicely. The restriction on the interactions, though, was still there.
+
+It went when I upgraded the map from $\mathfrak{su}(2)$ to $\mathfrak{su}(d)$. Nothing ties Jordan and Schwinger to two modes. With $d$ modes the operators $a_p^\dagger a_q$ close under commutation in just the same way, each qubit becomes a register with $d$ levels, and the totals become $\sum_i |p\rangle\langle q|_i$. All the modes now sit in one big multiplet, so particles can hop wherever they like. Every Hamiltonian that conserves the total number of particles could be written as a qubit operator this way. That is no niche: the electronic structure Hamiltonian, the one that quantum chemistry and much of materials science spend their time solving, is exactly such an operator. And nothing in the construction seemed to care whether the particles were bosons, fermions or something stranger.
+
+I thought I had stumbled across something revolutionary. In a sense I had. It is just that Pascual Jordan had stumbled across it first, in 1935.
+
+What gave the game away was the qubit count. $N$ registers of $d$ levels each need $N \log_2 d$ qubits, and anybody who works on quantum simulation knows that number by heart. It is the cost of *first quantization*, the oldest way there is of writing down many particle quantum mechanics. So I looked again. Each of my registers was a particle. Each of its levels was a mode. My "total operators" were what any textbook calls one body operators. I had taken a second quantized Hamiltonian on a long scenic route and delivered it, in a rather obscure way, to first quantization.
+
+Two papers eventually came out of that detour, both written with Gaurav Saxena and Thi Ha Kyaw during my time at the LG Electronics Toronto AI Lab. [Universal initial state preparation for first quantized quantum simulations](https://pubs.rsc.org/dd/article/doi/10.1039/D6DD00529B/1386082/Universal-initial-state-preparation-for-first), in *Digital Discovery*, gives one recipe for preparing first quantized states of bosons, fermions and paraparticles alike, and to our knowledge it is the first that can prepare a general superposition of paraparticle configurations at all. [Efficient quantum circuits for coherent conversion between general first- and second-quantized many-body representations](https://iopscience.iop.org/article/10.1088/2058-9565/aec62b), in *Quantum Science and Technology*, builds a circuit that carries a quantum state between the two pictures in either direction without being told what kind of particle it is holding, and shows along the way that second quantization is the Fourier basis of first quantization.
+
+I will explain both at the end. First I want to tell the story of what I had run into, because the idea underneath both papers is much older than quantum computing: the two standard pictures of many particle quantum mechanics are two views of a single theorem, and the theorem is older than quantum mechanics. [Jordan said so in five pages in 1935](https://doi.org/10.1007/BF01330618). The theorem goes back to 1901, and it is best drawn with a notation invented in 1900. We will set the two pictures side by side, learn to read the notation, go through the history, and only then get to the circuits.
+
+## Two ways to count particles
+
+Suppose you have $N$ identical particles, each of which can sit in one of $d$ single particle states, or modes. Think electrons and orbitals. There are two classic ways to write the state down.
+
+In **first quantization** you give every particle its own register and say which mode each one is in. The state $|i_1 i_2 \cdots i_N\rangle$ means particle 1 is in mode $i_1$, particle 2 is in mode $i_2$, and so on. So $|12\rangle$ has particle 1 in mode 1 and particle 2 in mode 2, while $|21\rangle$ has them the other way around. This is where my scenic route ended: $N$ registers of $\log_2 d$ qubits each. The catch is that identical particles do not really carry name badges, so you have to patch things up by hand: the wavefunction must be symmetric under swapping any two particles (bosons) or antisymmetric (fermions). This is the picture [Heisenberg](https://doi.org/10.1007/BF01397160) and [Dirac](https://doi.org/10.1098/rspa.1926.0133) arrived at in 1926.
+
+In **second quantization** you label the modes instead and simply count. The state $|n_1, n_2, \ldots, n_d\rangle$ says there are $n_1$ particles in mode 1, $n_2$ in mode 2, and so on. Nobody asks which particle is where, and the exchange symmetry is tucked away inside the algebra of creation and annihilation operators. This picture followed almost immediately: [Dirac](https://doi.org/10.1098/rspa.1927.0039) in 1927, [Jordan and Klein](https://doi.org/10.1007/BF01329553) the same year, and [Jordan and Wigner](https://doi.org/10.1007/BF01331938) in 1928.
+
+The bridge between them is the map I had stumbled on. In first quantization, the operator that moves a particle from mode $q$ to mode $p$ is $|p\rangle\langle q|$, summed over all the particles. In second quantization it is $J_{pq} = a_p^\dagger a_q$. These look nothing alike, but they obey identical commutation relations,
+
+$$
+[J_{pq}, J_{rs}] = \delta_{qr}\, J_{ps} - \delta_{ps}\, J_{rq},
+$$
+
+which are the relations of the $d \times d$ matrices. Swapping one set of operators for the other is the Jordan-Schwinger map, and with two modes it hands back the spin from the top of this post. Every Hamiltonian that conserves the number of particles can be built out of the $J_{pq}$, so every such Hamiltonian can be written in either picture.
+
+The reason this matters in 2026 is that on a quantum computer the two pictures cost very different amounts. First quantization needs about $N \log_2 d$ qubits and second quantization about $d$, which is why first quantization has become a leading route to fault tolerant chemistry when the basis set is large ([Babbush and colleagues](https://doi.org/10.1038/s41534-019-0199-y), [Su and colleagues](https://doi.org/10.1103/PRXQuantum.2.040332)) (think plane waves and extensive local basis sets). Other jobs, like preparing a sensible starting state, are far more natural in second quantization. So it pays to be able to carry a *state* from one picture to the other, and that is what our two papers are about.
+
+The map above only translates operators, though, and states are a different matter. The $N$ registers have $d^N$ states between them, which is far more than the number of ways of sharing $N$ bosons among $d$ modes. Something else is living in there. To see what, we need some boxes.
+
+## How to read a particle state off a tableau
+
+In 1900 Alfred Young, a Cambridge trained mathematician who went on to spend thirty years as a country parson in Essex, began [arranging letters in rows](https://doi.org/10.1112/plms/s1-33.1.97), each row no longer than the one above, to keep track of how expressions behave when you permute them. He called the arrangements tables. Draw a box around each letter and you have what is now called a Young tableau, which turns out to be a wonderfully compact notation for many particle states. Here is the whole recipe.
+
+1. **Draw $N$ boxes, one per particle**, in rows that start at the left and never get longer as you go down. The shape is called a Young diagram, and it records the exchange symmetry. Loosely, boxes that share a row are symmetrized and boxes that share a column are antisymmetrized.
+2. **Write a mode label, from 1 to $d$, in every box**, so that the labels never decrease along a row and always increase down a column. A filling that obeys these rules is a *semistandard Young tableau*.
+3. **Count how many times each label appears.** That is the occupation of that mode.
+
+That is it. The shape tells you what kind of particle you have, and the filling tells you which state it is in.
+
+### Bosons: a single row
+
+Take two particles in three modes. Bosons are symmetric under every swap, so both boxes go in one row. Labels along a row are allowed to repeat, which is the box version of saying that bosons are happy to share a mode.
+
+<Tableaux tone="boson" items={[
+  { rows: [[1, 1]], label: '|2,0,0⟩' },
+  { rows: [[1, 2]], label: '|1,1,0⟩' },
+  { rows: [[1, 3]], label: '|1,0,1⟩' },
+  { rows: [[2, 2]], label: '|0,2,0⟩' },
+  { rows: [[2, 3]], label: '|0,1,1⟩' },
+  { rows: [[3, 3]], label: '|0,0,2⟩' },
+]}>
+  The six ways to fill a row of two boxes with labels from 1 to 3, and the occupation number state each one stands for.
+</Tableaux>
+
+Six tableaux, six two boson states. To see what one of them looks like in first quantization, read its labels off as a ket. The tableau with labels 1 and 2 gives $|12\rangle$: particle 1 in mode 1, particle 2 in mode 2. That cannot be the whole state, because it singles out which particle is which. So add every reordering of the labels with equal weight, and you get $(|12\rangle + |21\rangle)/\sqrt{2}$, in which the name badges no longer matter. In general, a row with labels $i_1 \le i_2 \le \cdots \le i_N$ stands for
+
+$$
+|n_1, \ldots, n_d\rangle \;=\; \frac{1}{\sqrt{N!\; n_1! \cdots n_d!}} \sum_{\sigma} |i_{\sigma(1)}\, i_{\sigma(2)} \cdots i_{\sigma(N)}\rangle ,
+$$
+
+where the sum runs over all $N!$ orderings $\sigma$ of the labels. Written with wavefunctions this is the [permanent](https://en.wikipedia.org/wiki/Permanent_%28mathematics%29), the all plus signs cousin of the Slater determinant. For the tableau with two 1s, both orderings are the same ket and the formula returns just $|11\rangle$.
+
+With only two modes, a row of $N$ boxes can be filled in $N + 1$ ways. Those are the $2j + 1$ states of the spin $j = N/2$ from the top of this post, and the formula above is how you write a Dicke state.
+
+### Fermions: a single column
+
+Fermions are antisymmetric under every swap, so the boxes go in one column. Labels down a column must strictly increase, so no label can ever appear twice. That is the Pauli exclusion principle, expressed as a rule about boxes.
+
+<Tableaux tone="fermion" items={[
+  { rows: [[1], [2]], label: '|1,1,0⟩' },
+  { rows: [[1], [3]], label: '|1,0,1⟩' },
+  { rows: [[2], [3]], label: '|0,1,1⟩' },
+]}>
+  The three ways to fill a column of two boxes. No repeats allowed.
+</Tableaux>
+
+The recipe for the first quantized state is the same as for a row, with one change: every reordering now carries the sign of its permutation,
+
+$$
+|n_1, \ldots, n_d\rangle \;=\; \frac{1}{\sqrt{N!}} \sum_{\sigma} \operatorname{sgn}(\sigma)\, |i_{\sigma(1)}\, i_{\sigma(2)} \cdots i_{\sigma(N)}\rangle .
+$$
+
+This is the [Slater determinant](https://en.wikipedia.org/wiki/Slater_determinant). For the first tableau above it gives $(|12\rangle - |21\rangle)/\sqrt{2}$, and a repeated label would cancel against its own swap, which is the Pauli principle once more.
+
+Now notice the bookkeeping: six boson states plus three fermion states makes nine, which is $3 \times 3$, the total number of states of two labeled particles in three modes. The space splits cleanly into a bosonic part and a fermionic part with nothing left over. This is the first hint of why my encoding did not care about statistics. The registers hold the bosons and the fermions at once, in different corners of the same space.
+
+### Three particles: something else turns up
+
+With three boxes there are three possible shapes, not two.
+
+<Tableaux size="lg" items={[
+  { rows: [['', '', '']], label: 'bosons: 10 states', tone: 'boson' },
+  { rows: [['', ''], ['']], label: '8 states, twice over', tone: 'para' },
+  { rows: [[''], [''], ['']], label: 'fermions: 1 state', tone: 'fermion' },
+]}>
+  The three Young diagrams with three boxes, and how the 27 states of three labeled particles in three modes are shared between them: 10 + 2 × 8 + 1 = 27.
+</Tableaux>
+
+Bosons and fermions together account for only 11 of the 27 states. The other 16 belong to the L shape in the middle, which is symmetric in some particles and antisymmetric in others. Its tableaux obey the same two rules as before:
+
+<Tableaux tone="para" perRow={4} items={[
+  { rows: [[1, 1], [2]], label: '|2,1,0⟩' },
+  { rows: [[1, 1], [3]], label: '|2,0,1⟩' },
+  { rows: [[1, 2], [2]], label: '|1,2,0⟩' },
+  { rows: [[1, 2], [3]], label: '|1,1,1⟩', mark: true },
+  { rows: [[1, 3], [2]], label: '|1,1,1⟩', mark: true },
+  { rows: [[1, 3], [3]], label: '|1,0,2⟩' },
+  { rows: [[2, 2], [3]], label: '|0,2,1⟩' },
+  { rows: [[2, 3], [3]], label: '|0,1,2⟩' },
+]}>
+  The eight semistandard tableaux of the L shape with labels from 1 to 3. The two outlined tableaux have the same occupation numbers.
+</Tableaux>
+
+Two things happen in the L shape that never happen for bosons or fermions.
+
+First, two different tableaux share the occupation numbers $|1,1,1\rangle$. One particle in each mode no longer names a single state; you need the tableau itself to say which one you mean. The number of tableaux with a given shape and a given set of occupations is called a Kostka number. The numbers are older than the boxes. [Carl Kostka](https://doi.org/10.1515/crll.1882.93.89) tabulated them in 1882, eighteen years before Young's tables, as the coefficients that convert one family of symmetric polynomials into another, and he computed them by counting the ways of filling a grid with zeros and ones under certain rules. So the idea of several states hiding behind one label came first, and the tableaux that make it visible came later. For a single row or a single column the Kostka number is only ever 0 or 1, which is the quiet reason physicists have been able to get by on occupation numbers alone.
+
+Second, each of the eight states turns up twice among the 27, in two copies that differ only in how the particle name badges are shuffled. Take the first tableau, with two particles in mode 1 and one in mode 2. One copy is
+
+$$
+\frac{2|112\rangle - |121\rangle - |211\rangle}{\sqrt{6}} ,
+$$
+
+which is symmetric if you swap particles 1 and 2 but not if you swap 2 and 3. The other is $(|121\rangle - |211\rangle)/\sqrt{2}$, which is antisymmetric in particles 1 and 2. Neither is a simple sum over reorderings any more, but both come straight out of the Clebsch-Gordan formula at the top of this post, with modes 1 and 2 playing spin up and spin down: couple particles 1 and 2 to spin 1 or to spin 0, then add the third to reach spin $1/2$. No measurement that treats the particles as identical can tell the two copies apart, so you pick one and move on.
+
+If that sounds familiar, it should. This is the third column of the coupling tree. With two modes in place of three, a row of three boxes is the spin $3/2$ with its four states, the L shape is the spin $1/2$ with its two, and the two routes into the spin $1/2$ circle are the two copies: $8 = 4 + 2 \times 2$. (A column of three boxes needs three different labels, so with only two modes it has no states at all.) The coupling tree is the two mode version of this whole section, and tableaux are what it grows into when there are more modes than two.
+
+Do particles like this exist? They have a name, at least. In 1953 [H. S. Green](https://doi.org/10.1103/PhysRev.90.270) showed that quantum fields can be quantized consistently by rules more general than the Bose and Fermi ones, giving what are now called *paraparticles*. In the language of this post (see [Greenberg's review](https://arxiv.org/abs/hep-th/0007054)) they come in two families: parabosons of order $p$, whose diagrams have at most $p$ rows, and parafermions of order $p$, whose diagrams have at most $p$ columns. Order 1 gives back ordinary bosons and fermions. Our L shape belongs to both order 2 families; read as parafermions of order 2, it describes particles that will share a mode two at a time but never three. For decades this was a curiosity. Then last year Wang and Hazzard [showed](https://doi.org/10.1038/s41586-024-08262-7) that paraparticles genuinely different from bosons and fermions can arise in physically consistent models, and para oscillators have now been [built with trapped ions](https://doi.org/10.1038/s41598-025-25271-2).
+
+### Why the boxes work
+
+Why should boxes know anything about particles? Because the operators $J_{pq}$ act on them. The diagonal ones, $J_{pp}$, just count the particles in mode $p$, and mathematicians call a list of their eigenvalues a *weight*. The rest move a particle from one mode to another, which changes what is written in the boxes but can never change the shape. So the whole correspondence fits in two lines:
+
+| Physics | Representation theory |
+| --- | --- |
+| Exchange statistics | Shape of the Young diagram |
+| Occupation numbers | Weight, or what is written in the boxes |
+
+A Hamiltonian built from the $J_{pq}$ therefore never mixes one shape with another. That is the "something stranger" from my accidental encoding: one qubit Hamiltonian serves every kind of particle, and the statistics is decided by which shape the state starts in.
+
+In practice our papers use Gelfand-Tsetlin patterns, which are the same tableaux rewritten as a triangle of integers that is easier to do arithmetic with. Nothing else changes.
+
+## Who got there first
+
+Now for the history, and for the business of finding out exactly how late I was.
+
+<Timeline items={history} strands={strands} label="A history of the connection between first and second quantization">
+  The papers this story rests on, each with a link to the original. Colors mark the field each one came from.
+</Timeline>
+
+**The theorem.** In 1901, a year after Young's paper, Issai Schur, a doctoral student of Frobenius in Berlin, worked out every way the group of invertible $d \times d$ matrices can act polynomially on a vector space. The answer was organized by partitions, the lists of row lengths that Young diagrams draw, and they were the very same partitions that Frobenius had just used to organize the representations of the permutations of $N$ objects. In 1927 Schur came back to the problem and proved it again in the form we use today: take $N$ copies of a $d$ dimensional space, let the matrices act on every copy at once and let the permutations shuffle the copies, and the whole space falls apart into blocks, one per diagram, in which each group sees exactly what the other one leaves alone. We now call this Schur-Weyl duality. Our count of $27 = 10 + 2 \times 8 + 1$ above is the smallest interesting case of it.
+
+**The salesman.** Hermann Weyl put the theorem in front of physicists in his 1928 book *Gruppentheorie und Quantenmechanik*. In the [preface](https://mathshistory.st-andrews.ac.uk/Extras/Weyl_preface_1) he says he has particularly emphasized the "reciprocity" between the representations of the symmetric permutation group and those of the linear group, and complains that it "has as yet been unduly neglected in the physical literature". The physicists were not uniformly grateful. Some had taken to calling the new mathematics the *Gruppenpest*, the group plague, and by the [second edition](https://mathshistory.st-andrews.ac.uk/Extras/Weyl_preface_2) Weyl was dryly noting that "it has been rumoured that the 'group pest' is gradually being cut out of quantum physics". Weyl was scrupulous about where the reciprocity came from. The notes to the book (I am quoting the [English translation](https://archive.org/details/ost-chemistry-quantumtheoryofa029235mbp) of that second edition) say that the connection "was first clearly seen by I. Schur in his Dissertation (Berlin 1901)".
+
+**The physicist.** Meanwhile the two pictures of many particle quantum mechanics had been growing up side by side. That they agree was part of the case made in the founding papers on second quantization, and in 1932 Vladimir Fock [set the equivalence out systematically](https://doi.org/10.1007/BF01344458), in the paper that gave us Fock space. The very next paper in that volume of *Zeitschrift für Physik*, starting on the next page, is [one on the method of second quantization](https://doi.org/10.1007/BF01344459) by Pascual Jordan, one of the inventors of the method. Three years later Jordan followed it up, as his first footnote says, with a five page paper whose title, in English, is [*The connection between the symmetric and linear groups and the many body problem*](https://doi.org/10.1007/BF01330618). Its abstract reads (my translation):
+
+> The possibility of doing justice to the quantum mechanical many body problem by two outwardly quite different methods (the coordinate space method and second quantization) is connected with a mathematical reciprocity between the representations of the symmetric permutation groups and of the linear groups.
+
+That is the whole idea, in one sentence, in 1935. Jordan forms the operators $a_k^\dagger a_l$, observes that they obey the commutation relations above, builds the matching operators in first quantization by summing a one particle operator over all the particles, and stresses that the match holds in every symmetry sector, "not only" the symmetric and antisymmetric ones. So there was my encoding, total operators and indifference to statistics included, in a journal from 1935. For the theorem that closes the argument he points to "Weyl's well known book" and declines to repeat it. So the chain runs from Jordan to Weyl, and from Weyl to Schur's thesis.
+
+What I find charming is how much he leaves out. He never mentions Schur and never draws a tableau. Weights do not appear. He shows that the fermionic operators give the Pauli principle, but for bosons he writes that he "must remain owing the proof of this conjecture". And the mixed shapes get a single clause, with no particles to put in them, because Green's paraparticles were still eighteen years away. The connection is stated, and the machinery is left for somebody else.
+
+**The engineers.** The machinery did get built, just not by people who were thinking about quantization. Gelfand and Tsetlin gave an explicit basis for every irreducible representation of these matrix groups in 1950. Schwinger's 1952 treatment of angular momentum with two oscillators, the version I met first, is why the map now carries his name next to Jordan's. Moshinsky, a nuclear physicist, built [explicit bases](https://doi.org/10.1063/1.1704043) for the unitary groups in the 1960s. And in the 1970s quantum chemists made it routine: [Paldus](https://doi.org/10.1063/1.1681883) and then [Shavitt](https://doi.org/10.1002/qua.560120819) turned the generators $J_{pq}$ and the Gelfand-Tsetlin patterns into the unitary group approach, a way to organize electronic structure calculations so that spin symmetry comes for free. Chemists have been computing with these triangles of integers for fifty years. On the mathematical side, Roger Howe's [dual pairs](https://doi.org/10.1090/S0002-9947-1989-0986027-X) made the unity exact. Roughly: give every oscillator an extra "color" index. Ignore the colors and you have Jordan's bosons and fermions. Insist on exactly one particle per color, so that color becomes a name badge, and you have Schur's $N$ copies. Allow a handful of colors and you have Green's paraparticles.
+
+**The circuit.** The last part arrived from a different direction entirely. In 2004 Dave Bacon, Isaac Chuang and Aram Harrow showed that Schur's change of basis can be done by an [efficient quantum circuit](https://arxiv.org/abs/quant-ph/0407082), now called the quantum Schur transform. They were thinking about quantum information tasks, such as compressing or estimating many copies of an unknown state, so their registers were copies of a system, not particles. Their circuit needs a number of gates polynomial in $N$ and $d$, which is fine when $d$ is small. But first quantization is at its best when $d$ is enormous. In 2018 Hari Krovi proposed a [high dimensional](https://doi.org/10.22331/q-2019-02-14-122) transform whose cost grows only with $\log d$. Its final step was later found to contain an error, and last year Burchardt and six coauthors [repaired it](https://arxiv.org/abs/2509.22640), while also working out a high dimensional version of the original. In the same year Burkat and Fitzpatrick turned the chemists' unitary group approach into a circuit too, the [quantum Paldus transform](https://arxiv.org/abs/2506.09151).
+
+## Bolting it together
+
+Jordan's map translates operators, which is why my Hamiltonian turned up in first quantization without being asked. It does not translate states. That is the job of Schur's change of basis, and since 2004 Schur's change of basis has been a circuit. Put Jordan next to Bacon, Chuang and Harrow and you get our two papers. They solve two different problems.
+
+**A state you know.** A first quantized simulation needs a starting state that already resembles the answer, and getting one is harder than it sounds. Classical methods hand you trial states in second quantization, because that is where they are compact: a short list of occupation number configurations with an amplitude for each. Written out in first quantization the same state is enormous. A single Slater determinant of $N$ electrons is a sum of $N!$ terms, which is already 3.6 million for ten electrons, and a CISD wavefunction, the bread and butter of quantum chemistry, is a long list of determinants. Nobody writes one of those out particle by particle. You could not store it.
+
+So the [state preparation paper](https://pubs.rsc.org/dd/article/doi/10.1039/D6DD00529B/1386082/Universal-initial-state-preparation-for-first) never does. It keeps the state in its compact form for as long as it can. A classical computer turns each configuration into the label of its tableau, exactly as in the pictures above. A quantum routine loads the superposition of those labels, deterministically and with nothing left over in the workspace. Only then does the inverse Schur transform expand the labels into a properly symmetrized first quantized state, and by that point the expansion lives in $N \log_2 d$ qubits and not in anybody's memory.
+
+<Figure src={pipeline} alt="Four panels: the Schur-Weyl decomposition of three particles in four modes drawn with Young diagrams; the fermionic Fock space; a single column tableau matched to an occupation state and a Slater determinant; and the state preparation pipeline from a classical computer through DET-PREP and an inverse Schur transform." width={900}>
+  From our state preparation paper. Panels (a) to (c) are this post in miniature: the Young diagrams of three particles in four modes, the fermionic Fock space, and one column tableau read both as an occupation state and as a Slater determinant. Panel (d) is the pipeline. Figure from [Baker, Saxena and Kyaw, *Digital Discovery* (2026)](https://pubs.rsc.org/dd/article/doi/10.1039/D6DD00529B/1386082/Universal-initial-state-preparation-for-first).
+</Figure>
+
+The same routine handles bosons, fermions, parabosons and parafermions, because the statistics is just the choice of diagram. I should be honest about the price. If all you want is ordinary fermions, purpose built methods such as the [antisymmetrizer of Berry and colleagues](https://doi.org/10.1038/s41534-018-0071-5) are cheaper by a factor of somewhere between $10^5$ and $4 \times 10^6$ at the sizes we costed. Where the universal route earns its keep is in the middle shapes, where nothing else is on offer. In the paper we prepare trial states for three parafermions of order 2 hopping on a four site Hubbard chain, the L shape again, and reach an overlap of 0.96 with the true ground state using four configurations. To our knowledge it is the first procedure that prepares a general superposition of many mode paraparticle configurations.
+
+**A state you do not know.** The [conversion paper](https://iopscience.iop.org/article/10.1088/2058-9565/aec62b) starts where that trick runs out. In the first paper the state is known classically, so a classical computer can do the bookkeeping. Here the state is an unknown quantum state, sitting in a register in the middle of a computation and quite possibly entangled with other registers, so the bookkeeping has to be done coherently, by reversible arithmetic, without anybody looking. We build a unitary $Q$ that takes a first quantized state to its second quantized form, and its inverse $Q^\dagger$ takes it back again. $Q$ is the Schur transform followed by a little arithmetic. After the Schur transform the registers hold a Young diagram and a Gelfand-Tsetlin pattern, and the occupation numbers are simply the differences between successive row sums of the pattern. The picture at the top of this post is the cartoon version: wavefunctions go into the prism on the left, and occupation number states come out on the right, sorted by color.
+
+Because the circuit writes the diagram down as it goes, it does not need to be told in advance whether it is holding bosons, fermions or something stranger. It finds out, and records the answer. All it asks is that the state be one kind of particle and not a mixture of several. With the repaired Krovi transform the whole conversion costs of order $N^4 + d$ gates, up to logarithmic factors. Converters built specifically for fermions or for bosons already exist and are cheaper on their home turf. Ours is the general one.
+
+**What second quantization is.** The result in that paper I like best is not a circuit at all. The Schur transform is a Fourier transform. An ordinary Fourier transform sorts a signal by how it responds to being shifted in time, and what comes out is labeled by frequency. The Schur transform sorts a many particle state by how it responds to the two operations in Schur's theorem, shuffling the particles and rotating the modes, and what comes out is labeled by a Young diagram and a tableau. The occupation numbers are the weight of that tableau. So second quantization is first quantization written in its Fourier basis. For bosons and fermions that is the complete statement: the amplitudes of the occupation number states *are* the Fourier coefficients of the first quantized wavefunction, merely relabeled. For the middle shapes the occupation numbers are not quite enough, as we saw with $|1,1,1\rangle$, and you also need a convention for which tableau to keep.
+
+Once said, it is almost obvious. An occupation number state is a set of bins. It records how many particles landed in each mode and forgets who they were, much as a spectrum records how much of each frequency is present and forgets when it arrived. The analogy is closer than it looks. Advance the phase of mode $p$ by an angle $\theta$, and a state with $n_p$ particles in that mode is multiplied by $e^{i n_p \theta}$. An occupation number is a frequency in the plain, textbook sense: it counts how many times the state goes around while the phase goes around once.
+
+Jordan had the connection in 1935, and the two pictures have been taught side by side ever since, usually as two ledgers for the same accounts. To our knowledge, though, we are the first to point out that one is simply the Fourier transform of the other. I find that as surprising as anything in either paper.
+
+Both papers are free to read on arXiv, [here](https://arxiv.org/abs/2510.07278) and [here](https://arxiv.org/abs/2606.25029). Both are deliberately the general, unspecialized version of the idea, and tailoring them to one kind of particle at a time, where they should become much cheaper, is the obvious next job.
+
+## What I take from this
+
+Every piece of mathematics we needed was on the shelf by 1953. The circuit that connects the pieces arrived in 2004, and the version that makes large basis sets affordable was only repaired last year. What nobody had done was bolt them together, and the result is more than the sum of the parts: one way of preparing starting states for any kind of particle, one converter between the two pictures that works without knowing what it is converting, and a one line answer to the question of what second quantization actually is.
+
+I also take it as a reminder that a new idea feels exactly the same whether or not somebody else had it in 1935, so it is worth checking. Old papers are worth reading, even the ones in German. Jordan closes his by saying the method looks useful for other problems and that he hopes to return to it. I know the feeling.

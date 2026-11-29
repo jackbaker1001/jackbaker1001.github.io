@@ -1,0 +1,56 @@
+---
+/**
+ * A row of Young tableaux, each with an optional label underneath.
+ * `rows` lists the boxes of one tableau row by row, e.g. [[1, 2], [3]].
+ * Leave the entries as empty strings to draw a bare Young diagram.
+ * `perRow` fixes how many tableaux sit on a line on wide screens, to avoid a stray last one.
+ */
+type Tone = 'boson' | 'fermion' | 'para' | 'plain';
+interface Item { rows: (number | string)[][]; label?: string; tone?: Tone; mark?: boolean }
+interface Props { items: Item[]; tone?: Tone; size?: 'md' | 'lg'; perRow?: number }
+const { items, tone = 'plain', size = 'md', perRow } = Astro.props;
+const describe = (rows: Item['rows']) =>
+  rows.every((r) => r.every((c) => c === ''))
+    ? `Young diagram with rows of ${rows.map((r) => r.length).join(', ')} boxes`
+    : `Young tableau with rows ${rows.map((r) => r.join(' ')).join(' / ')}`;
+---
+<figure class:list={['tableaux', `tableaux-${size}`]}>
+  <div class:list={['tableaux-row', { 'tableaux-grid': perRow }]} style={perRow ? `--per-row: ${perRow}` : undefined}>
+    {items.map((it) => (
+      <div class:list={['tableau-item', `tone-${it.tone ?? tone}`, { marked: it.mark }]}>
+        <div class="tableau" role="img" aria-label={describe(it.rows)}>
+          {it.rows.map((r) => (
+            <div class="tableau-line">{r.map((c) => <span class="tableau-box">{c}</span>)}</div>
+          ))}
+        </div>
+        {it.label && <span class="tableau-label">{it.label}</span>}
+      </div>
+    ))}
+  </div>
+  {Astro.slots.has('default') && <figcaption><slot /></figcaption>}
+</figure>
+<style is:global>
+  .tableaux { --box: 34px; }
+  .tableaux-lg { --box: 40px; }
+  .tableaux-row {
+    display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-8); align-items: stretch; justify-content: center;
+    padding: var(--space-6) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised);
+  }
+  @media (min-width: 560px) { .tableaux-row.tableaux-grid { display: grid; grid-template-columns: repeat(var(--per-row), max-content); } }
+  .tableau-item { display: grid; grid-template-rows: 1fr auto; gap: var(--space-3); justify-items: center; --tone: var(--line-strong); }
+  .tableau-item.tone-boson { --tone: var(--sulfur); }
+  .tableau-item.tone-fermion { --tone: var(--nitrogen); }
+  .tableau-item.tone-para { --tone: var(--oxygen); }
+  .tableau { display: grid; justify-items: start; align-self: start; }
+  .tableau-line { display: flex; }
+  .tableau-line + .tableau-line { margin-top: -1.5px; }
+  .tableau-box {
+    width: var(--box); height: var(--box); display: grid; place-items: center;
+    border: 1.5px solid var(--ink); background: color-mix(in srgb, var(--tone) 22%, var(--surface-raised));
+    font-family: var(--font-serif); font-size: 18px; line-height: 1; color: var(--ink);
+  }
+  .tableau-box + .tableau-box { margin-left: -1.5px; }
+  .tableau-label { font-family: var(--font-math); font-size: 16px; line-height: 20px; color: var(--ink-muted); white-space: nowrap; }
+  .tableau-item.marked .tableau-label { color: var(--oxygen); }
+  .tableau-item.marked .tableau { outline: 1.5px dashed var(--oxygen); outline-offset: 5px; border-radius: 2px; }
+</style>

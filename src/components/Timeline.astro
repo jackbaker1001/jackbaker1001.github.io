@@ -1,0 +1,72 @@
+---
+/** A vertical timeline. Each item belongs to a strand, which sets the colour of its marker. */
+type Tone = 'nitrogen' | 'oxygen' | 'sulfur' | 'ink';
+interface Strand { label: string; tone: Tone }
+interface Link { label: string; href: string }
+interface Item { year: string; who: string; what: string; strand: string; highlight?: boolean; links?: Link[] }
+interface Props { items: Item[]; strands: Record<string, Strand>; label?: string }
+const { items, strands, label = 'Timeline' } = Astro.props;
+---
+<figure class="timeline">
+  <div class="timeline-plate">
+    <ul class="timeline-legend" aria-label="Key">
+      {Object.values(strands).map((s) => <li class={`tone-${s.tone}`}><span class="timeline-dot" aria-hidden="true"></span>{s.label}</li>)}
+    </ul>
+    <ol class="timeline-list" aria-label={label}>
+      {items.map((it) => (
+        <li class:list={['timeline-item', `tone-${strands[it.strand].tone}`, { highlight: it.highlight }]}>
+          <span class="timeline-year">{it.year}</span>
+          <span class="timeline-dot" aria-hidden="true"></span>
+          <div class="timeline-text">
+            <p class="timeline-who">{it.who}<span class="timeline-strand"> ({strands[it.strand].label})</span></p>
+            <p class="timeline-what">{it.what}</p>
+            {it.links && it.links.length > 0 && (
+              <p class="timeline-links">{it.links.map((l, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={l.href}>{l.label}</a></>)}</p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+  {Astro.slots.has('default') && <figcaption><slot /></figcaption>}
+</figure>
+<style is:global>
+  .timeline-plate { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); padding: var(--space-6); }
+  .timeline .tone-nitrogen { --tone: var(--nitrogen); }
+  .timeline .tone-oxygen { --tone: var(--oxygen); }
+  .timeline .tone-sulfur { --tone: var(--sulfur); }
+  .timeline .tone-ink { --tone: var(--ink-muted); }
+  .timeline .timeline-legend {
+    list-style: none; margin: 0 0 var(--space-6); padding: 0 0 var(--space-4); border-bottom: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6);
+    font-family: var(--font-sans); font-size: 12px; line-height: 16px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-muted);
+  }
+  .timeline .timeline-legend li { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+  .timeline .timeline-dot { width: 11px; height: 11px; border-radius: var(--radius-full); background: var(--tone); flex: none; }
+  .timeline .timeline-list { list-style: none; margin: 0; padding: 0; }
+  .timeline .timeline-item {
+    display: grid; grid-template-columns: 76px 11px minmax(0, 1fr); column-gap: var(--space-4);
+    margin: 0; padding-bottom: var(--space-4); position: relative;
+  }
+  .timeline .timeline-item:last-child { padding-bottom: 0; }
+  /* the spine, drawn between consecutive markers */
+  .timeline .timeline-item::before {
+    content: ''; position: absolute; left: calc(76px + var(--space-4) + 5px); top: 20px; bottom: -6px; width: 1px; background: var(--line);
+  }
+  .timeline .timeline-item:last-child::before { display: none; }
+  .timeline .timeline-year { font-family: var(--font-sans); font-size: 14px; line-height: 24px; color: var(--ink-muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .timeline .timeline-item .timeline-dot { margin-top: 7px; position: relative; box-shadow: 0 0 0 3px var(--surface-raised); }
+  .timeline .timeline-who { font-size: 17px; line-height: 24px; margin: 0; }
+  .timeline .timeline-strand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .timeline .timeline-what { font-size: 15px; line-height: 22px; color: var(--ink-muted); margin: 2px 0 0; }
+  .timeline .timeline-links { font-family: var(--font-sans); font-size: 13px; line-height: 20px; margin: 3px 0 0; color: var(--ink-muted); }
+  .timeline .timeline-links a { white-space: nowrap; }
+  .timeline .timeline-item.highlight .timeline-who { font-weight: 700; }
+  .timeline .timeline-item.highlight .timeline-dot { box-shadow: 0 0 0 3px var(--surface-raised), 0 0 0 4.5px var(--tone); }
+  @media (max-width: 520px) {
+    .timeline-plate { padding: var(--space-4); }
+    .timeline .timeline-item { grid-template-columns: 58px 11px minmax(0, 1fr); column-gap: var(--space-3); }
+    .timeline .timeline-item::before { left: calc(58px + var(--space-3) + 5px); }
+    .timeline .timeline-year { font-size: 13px; }
+  }
+</style>
