@@ -26,6 +26,7 @@ const posts = defineCollection({
         .optional(),
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      cardImage: image().optional(), // thumbnail on the link-preview card; defaults to `cover`
       draft: z.boolean().default(false),
       comments: z.boolean().default(true),
     }),

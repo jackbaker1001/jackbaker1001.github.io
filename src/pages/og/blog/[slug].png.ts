@@ -9,6 +9,8 @@ export async function getStaticPaths() {
 
 export async function GET({ props }: APIContext) {
   const { post } = props as any;
-  const png = await ogImage({ kicker: `Blog · ${formatDate(post.data.date)}`, title: post.data.title });
+  // thumbnail: `cardImage` if the post sets one, otherwise its cover; posts with neither get the plain card
+  const image = (post.data.cardImage ?? post.data.cover)?.fsPath as string | undefined;
+  const png = await ogImage({ kicker: `Blog · ${formatDate(post.data.date)}`, title: post.data.title, image });
   return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });
 }
