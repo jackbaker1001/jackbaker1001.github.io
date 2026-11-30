@@ -4,6 +4,30 @@
 #         ml-chemistry, materials, education
 # type:   journal, preprint, conference, thesis
 
+- id: baker2026initial
+  title: Universal initial state preparation for first quantized quantum simulations
+  authors: [J. S. Baker, G. Saxena, T. H. Kyaw]
+  venue: Digital Discovery
+  details: (in press)
+  year: 2026
+  type: journal
+  doi: 10.1039/D6DD00529B
+  arxiv: "2510.07278"
+  summary: We present an efficient universal method for mapping polynomial-size superpositions of occupation-number configurations into first-quantized states for fermions, bosons, and Green’s paraparticles in arbitrary single-particle bases.
+  topics: [quantum-algorithms]
+
+- id: baker2026conversion
+  title: Efficient quantum circuits for coherent conversion between general first- and second-quantized many-body representations
+  authors: [J. S. Baker, G. Saxena, T. H. Kyaw]
+  venue: Quantum Science and Technology
+  details: (in press)
+  year: 2026
+  type: journal
+  doi: 10.1088/2058-9565/aec62b
+  arxiv: "2606.25029"
+  summary: We introduce polynomial-complexity quantum circuits that coherently convert fixed-particle many-body states between first- and second-quantized representations while resolving exchange symmetry for bosons, fermions, and parastatistical sectors.
+  topics: [quantum-algorithms]
+
 - id: salazar2026stabilizer
   title: "Stabilizer Statistical Mechanics: A Framework for Efficient Quantification and Classification of Magic States"
   authors: [W. E. Salazar, G. Saxena, J. S. Baker, L. C. Kwek, T. H. Kyaw]
@@ -13,16 +37,6 @@
   arxiv: "2608.14798"
   summary: We develop a statistical-mechanical framework for quantum magic based on an efficiently estimable stabilizer partition function and stabilizer work, which continuously connects stabilizer 2-Rényi entropy with stabilizer nullity.
   topics: [quantum-information]
-
-- id: baker2026conversion
-  title: Efficient Quantum Circuits for Coherent Conversion Between General First- and Second-Quantized Many-Body Representations
-  authors: [J. S. Baker, G. Saxena, T. H. Kyaw]
-  venue: arXiv preprint
-  year: 2026
-  type: preprint
-  arxiv: "2606.25029"
-  summary: We introduce polynomial-complexity quantum circuits that coherently convert fixed-particle many-body states between first- and second-quantized representations while resolving exchange symmetry for bosons, fermions, and parastatistical sectors.
-  topics: [quantum-algorithms]
 
 - id: diezvalle2026pie
   title: Physics-inspired extrapolation for efficient error mitigation and hardware certification
@@ -84,16 +98,6 @@
   code: https://github.com/AgnostiqHQ/Quantum-Variational-Rewinding
   summary: We train parameterized quantum time-devolution operators to detect anomalies in cryptocurrency time series and show on IBM superconducting hardware that error mitigation reduces anomaly-score errors by as much as 14% on average.
   topics: [qml, error-mitigation]
-
-- id: baker2025initial
-  title: Universal initial state preparation for first quantized quantum simulations
-  authors: [J. S. Baker, G. Saxena, T. H. Kyaw]
-  venue: arXiv preprint
-  year: 2025
-  type: preprint
-  arxiv: "2510.07278"
-  summary: We present an efficient universal method for mapping polynomial-size superpositions of occupation-number configurations into first-quantized states for fermions, bosons, and Green’s paraparticles in arbitrary single-particle bases.
-  topics: [quantum-algorithms]
 
 - id: saxena2025resilience
   title: "Quantum Resilience: Canadian Innovations in Quantum Error Correction and Quantum Error Mitigation"
